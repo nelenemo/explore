@@ -1,13 +1,14 @@
 {
   "expo": {
-    "name": "foneloan_project_1",
+    "name": "Explore Nepal",
     "slug": "foneloan_project_1",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.foneloan.exploreNepal"
     },
     "android": {
       "adaptiveIcon": {
