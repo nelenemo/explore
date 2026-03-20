@@ -1,0 +1,30 @@
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+import { colors, typography } from '../constants/theme';
+import DestinationDetailsScreen from '../screens/DestinationDetailsScreen';
+import MapScreen from '../screens/MapScreen';
+import TabNavigator from './TabNavigator';
+import type { RootStackParamList } from '../types/navigation';
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+export default function RootNavigator() {
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerTintColor: colors.primary,
+        headerTitleStyle: { ...typography.headline, color: colors.text },
+        headerBackButtonDisplayMode: 'minimal',
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
+      <Stack.Screen name="Tabs" component={TabNavigator} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="DestinationDetails"
+        component={DestinationDetailsScreen}
+        options={{ title: 'Details' }}
+      />
+      <Stack.Screen name="Map" component={MapScreen} options={{ title: 'Map' }} />
+    </Stack.Navigator>
+  );
+}
