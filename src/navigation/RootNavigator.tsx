@@ -18,7 +18,11 @@ export default function RootNavigator() {
         contentStyle: { backgroundColor: colors.background },
       }}
     >
-      <Stack.Screen name="Tabs" component={TabNavigator} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="Tabs"
+        component={TabNavigator}
+        options={{ headerShown: false, title: 'Explore Nepal' }}
+      />
       <Stack.Screen
         name="DestinationDetails"
         component={DestinationDetailsScreen}
