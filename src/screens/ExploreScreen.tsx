@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
+import CategoryChips from '../components/CategoryChips';
 import DestinationCard from '../components/DestinationCard';
+import EmptyState from '../components/EmptyState';
 import Screen from '../components/Screen';
 import SearchBar from '../components/SearchBar';
 import { colors, MAX_CONTENT_WIDTH, spacing, typography } from '../constants/theme';
 import { destinations } from '../data/destinations';
-import type { Destination } from '../types/destination';
+import type { Category, Destination } from '../types/destination';
 import type { TabScreenProps } from '../types/navigation';
 import { filterDestinations } from '../utils/filterDestinations';
 
@@ -18,6 +20,7 @@ export default function ExploreScreen({ navigation, route }: TabScreenProps<'Exp
   const cardWidth = (contentWidth - spacing.lg * 2 - spacing.md * (NUM_COLUMNS - 1)) / NUM_COLUMNS;
 
   const [query, setQuery] = useState(route.params?.query ?? '');
+  const [category, setCategory] = useState<Category | null>(null);
 
   // A search submitted from Home arrives as a route param.
   const incomingQuery = route.params?.query;
@@ -28,7 +31,10 @@ export default function ExploreScreen({ navigation, route }: TabScreenProps<'Exp
     }
   }, [incomingQuery, navigation]);
 
-  const results = useMemo(() => filterDestinations(destinations, { query }), [query]);
+  const results = useMemo(
+    () => filterDestinations(destinations, { query, category }),
+    [query, category],
+  );
 
   const openDestination = (destination: Destination) =>
     navigation.navigate('DestinationDetails', { destinationId: destination.id });
@@ -39,6 +45,9 @@ export default function ExploreScreen({ navigation, route }: TabScreenProps<'Exp
         <Text style={styles.title}>Explore</Text>
         <SearchBar value={query} onChangeText={setQuery} />
       </View>
+      <View style={styles.chips}>
+        <CategoryChips selected={category} onSelect={setCategory} />
+      </View>
       <FlatList
         data={results}
         keyExtractor={(item) => item.id}
@@ -47,10 +56,24 @@ export default function ExploreScreen({ navigation, route }: TabScreenProps<'Exp
         contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
+        ListEmptyComponent={
+          <EmptyState
+            icon="search-outline"
+            title="No destinations found"
+            message="Try a different name or category."
+            actionLabel="Clear filters"
+            onAction={() => {
+              setQuery('');
+              setCategory(null);
+            }}
+          />
+        }
         ListHeaderComponent={
-          <Text style={styles.count}>
-            {results.length === 1 ? '1 destination' : `${results.length} destinations`}
-          </Text>
+          results.length === 0 ? undefined : (
+            <Text style={styles.count}>
+              {results.length === 1 ? '1 destination' : `${results.length} destinations`}
+            </Text>
+          )
         }
         renderItem={({ item }) => (
           <DestinationCard
@@ -69,5 +92,6 @@ const styles = StyleSheet.create({
   title: { ...typography.largeTitle, color: colors.text },
   list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md },
   row: { gap: spacing.md },
+  chips: { marginTop: spacing.md },
   count: { ...typography.caption, color: colors.textSecondary, marginTop: spacing.md },
 });
