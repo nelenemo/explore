@@ -69,6 +69,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     paddingVertical: spacing.sm,
     outlineWidth: 0,
+    outlineColor: 'transparent',
   },
   clear: { padding: 2 },
 });
