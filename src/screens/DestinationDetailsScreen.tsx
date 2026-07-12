@@ -3,6 +3,7 @@ import { useLayoutEffect } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import EmptyState from '../components/EmptyState';
+import FavoriteButton from '../components/FavoriteButton';
 import Screen from '../components/Screen';
 import { colors, MIN_TOUCH_TARGET, radius, spacing, typography } from '../constants/theme';
 import { getDestinationById } from '../data/destinations';
@@ -63,6 +64,7 @@ export default function DestinationDetailsScreen({
               <Ionicons name="map-outline" size={18} color={colors.white} />
               <Text style={styles.primaryButtonText}>View on Map</Text>
             </Pressable>
+            <FavoriteButton destinationId={destination.id} destinationName={destination.name} />
           </View>
         </View>
       </ScrollView>
