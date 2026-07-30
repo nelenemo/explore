@@ -27,6 +27,14 @@
       "shortName": "Explore Nepal",
       "themeColor": "#0F766E",
       "backgroundColor": "#F7F7F5"
-    }
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Explore Nepal uses your location only when you tap \"Show my location\" on the map, to show where you are relative to a destination."
+        }
+      ]
+    ]
   }
 }
