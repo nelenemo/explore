@@ -34,26 +34,28 @@ function parseStoredIds(raw: string | null): string[] {
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [storageError, setStorageError] = useState<string | null>(null);
-  // Skip writing until the initial read has finished, so we never overwrite saved data with [].
-  const hasHydrated = useRef(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  // Only write after the user changes something, so a failed or slow initial read
+  // can never overwrite the saved favorites.
+  const hasUserChanges = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
     AsyncStorage.getItem(FAVORITES_STORAGE_KEY)
       .then((raw) => {
         if (cancelled) return;
+        // Parse here (not inside the state updater) so bad data is caught below.
+        const storedIds = parseStoredIds(raw);
         // Merge with anything favorited while storage was loading.
-        setFavoriteIds((current) => Array.from(new Set([...parseStoredIds(raw), ...current])));
+        setFavoriteIds((current) => Array.from(new Set([...storedIds, ...current])));
       })
       .catch((error: unknown) => {
         console.warn('Failed to load favorites', error);
-        if (!cancelled) setStorageError('Saved favorites could not be loaded.');
+        if (!cancelled) setLoadError('Saved favorites could not be loaded.');
       })
       .finally(() => {
-        if (cancelled) return;
-        hasHydrated.current = true;
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       });
     return () => {
       cancelled = true;
@@ -61,24 +63,28 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!hasHydrated.current) return;
+    if (!hasUserChanges.current) return;
     AsyncStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favoriteIds))
-      .then(() => setStorageError(null))
+      .then(() => setSaveError(null))
       .catch((error: unknown) => {
         console.warn('Failed to save favorites', error);
-        setStorageError('Favorites could not be saved on this device.');
+        setSaveError('Favorites could not be saved on this device.');
       });
-  }, [favoriteIds, isLoading]);
+  }, [favoriteIds]);
 
   const toggleFavorite = useCallback((id: string) => {
+    hasUserChanges.current = true;
     setFavoriteIds((current) =>
       current.includes(id) ? current.filter((favoriteId) => favoriteId !== id) : [...current, id],
     );
   }, []);
 
   const removeFavorite = useCallback((id: string) => {
+    hasUserChanges.current = true;
     setFavoriteIds((current) => current.filter((favoriteId) => favoriteId !== id));
   }, []);
+
+  const storageError = saveError ?? loadError;
 
   const value = useMemo<FavoritesContextValue>(
     () => ({
