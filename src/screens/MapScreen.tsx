@@ -157,6 +157,8 @@ const styles = StyleSheet.create({
     right: 0,
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
+    // Leave room for Leaflet's zoom buttons in the top-left corner on web.
+    paddingLeft: Platform.OS === 'web' ? 56 : spacing.lg,
     gap: spacing.sm,
   },
   banner: {
