@@ -34,7 +34,8 @@
         {
           "locationWhenInUsePermission": "Explore Nepal uses your location only when you tap \"Show my location\" on the map, to show where you are relative to a destination."
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }
