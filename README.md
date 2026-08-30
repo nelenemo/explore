@@ -19,8 +19,6 @@ Browse Nepal's best-known destinations, search and filter them, read about each 
 | **Data** | Six real destinations stored locally in the app: Pokhara, Kathmandu, Chitwan National Park, Lo Manthang (Mustang), Lumbini, Nagarkot |
 | **Backend / login** | None. It runs entirely on your machine. |
 
-> 📘 **Want screenshots for every step?** See **[docs/HOW_TO_RUN.md](docs/HOW_TO_RUN.md)**. It covers everything from opening the project in VS Code or IntelliJ to using each feature.
-
 ---
 
 ## ✨ Features
@@ -181,7 +179,7 @@ explore/
 │   ├── constants/theme.ts        Colors, spacing, typography
 │   └── utils/                    filterDestinations (search + category)
 ├── __tests__/                    Jest tests
-└── docs/                         How-to-run guide, screenshots, git date notes
+└── docs/                         Screenshots and git date notes
 ```
 
 ### How it works
