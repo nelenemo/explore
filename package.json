@@ -51,7 +51,9 @@
     "ios": "expo start --ios",
     "web": "expo start --web --port 2025",
     "test": "jest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p server",
+    "server": "tsx server/index.ts",
+    "server:watch": "tsx watch server/index.ts"
   },
   "private": true,
   "jest": {
