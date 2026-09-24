@@ -4,10 +4,17 @@ import express, { type ErrorRequestHandler, type Express } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 
-import { requireAuth, signToken } from './auth';
-import type { ServerConfig } from './config';
-import { toPublicUser, type Store } from './store';
-import { validateEmail, validateName, validatePassword } from './validation';
+import { optionalAuth, requireAuth, signToken } from './auth';
+import { DESTINATION_IDS, type ServerConfig } from './config';
+import { toPublicUser, type RatingSummary, type Store } from './store';
+import {
+  validateCommentText,
+  validateDestinationId,
+  validateEmail,
+  validateName,
+  validatePassword,
+  validateRating,
+} from './validation';
 
 export function createApp(config: ServerConfig, store: Store): Express {
   const app = express();
@@ -74,6 +81,89 @@ export function createApp(config: ServerConfig, store: Store): Express {
 
   app.get('/api/auth/me', requireAuth(config, store), (req, res) => {
     res.json({ user: req.user });
+  });
+
+  const writeLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 100,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: { error: 'Too many requests. Please slow down.' },
+    skip: () => !config.rateLimit,
+  });
+  const needsAuth = requireAuth(config, store);
+  const maybeAuth = optionalAuth(config, store);
+
+  // ---- ratings ----
+
+  /** Average and count for every destination, used for the stars on cards. */
+  app.get('/api/ratings', (_req, res) => {
+    const summaries: Record<string, RatingSummary> = {};
+    for (const id of DESTINATION_IDS) summaries[id] = store.ratingSummary(id);
+    res.json({ ratings: summaries });
+  });
+
+  app.get('/api/destinations/:id/rating', maybeAuth, (req, res) => {
+    const id = validateDestinationId(req.params.id);
+    if (!id.ok) {
+      res.status(404).json({ error: id.error });
+      return;
+    }
+    res.json({
+      ...store.ratingSummary(id.value),
+      mine: req.user ? store.getRating(req.user.id, id.value) : null,
+    });
+  });
+
+  app.put('/api/destinations/:id/rating', writeLimiter, needsAuth, (req, res) => {
+    const id = validateDestinationId(req.params.id);
+    if (!id.ok) {
+      res.status(404).json({ error: id.error });
+      return;
+    }
+    const rating = validateRating(req.body?.rating);
+    if (!rating.ok) {
+      res.status(400).json({ error: rating.error });
+      return;
+    }
+    store.setRating(req.user!.id, id.value, rating.value);
+    res.json({ ...store.ratingSummary(id.value), mine: rating.value });
+  });
+
+  // ---- comments ----
+
+  app.get('/api/destinations/:id/comments', (req, res) => {
+    const id = validateDestinationId(req.params.id);
+    if (!id.ok) {
+      res.status(404).json({ error: id.error });
+      return;
+    }
+    res.json({ comments: store.listComments(id.value) });
+  });
+
+  app.post('/api/destinations/:id/comments', writeLimiter, needsAuth, (req, res) => {
+    const id = validateDestinationId(req.params.id);
+    if (!id.ok) {
+      res.status(404).json({ error: id.error });
+      return;
+    }
+    const text = validateCommentText(req.body?.text);
+    if (!text.ok) {
+      res.status(400).json({ error: text.error });
+      return;
+    }
+    res.status(201).json({ comment: store.addComment(req.user!.id, id.value, text.value) });
+  });
+
+  app.delete('/api/comments/:commentId', writeLimiter, needsAuth, (req, res) => {
+    const result = store.deleteComment(String(req.params.commentId), req.user!.id);
+    if (result === 'not-found') {
+      res.status(404).json({ error: 'Comment not found.' });
+    } else if (result === 'forbidden') {
+      res.status(403).json({ error: 'You can only delete your own comments.' });
+    } else {
+      res.status(204).end();
+    }
   });
 
   app.use((_req, res) => {
