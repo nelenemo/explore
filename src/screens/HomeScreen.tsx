@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import AccountButton from '../components/AccountButton';
 import DestinationCard from '../components/DestinationCard';
 import Screen from '../components/Screen';
 import SearchBar from '../components/SearchBar';
@@ -27,7 +28,10 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
     <Screen>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <Text style={styles.eyebrow}>Namaste 🙏</Text>
+          <View style={styles.topRow}>
+            <Text style={styles.eyebrow}>Namaste 🙏</Text>
+            <AccountButton />
+          </View>
           <Text style={styles.title}>Explore Nepal</Text>
           <Text style={styles.subtitle}>
             Lakes, temples, jungles and the roof of the world — find your next destination.
@@ -84,6 +88,7 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
 const styles = StyleSheet.create({
   scroll: { paddingBottom: spacing.xxl },
   header: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, gap: spacing.xs },
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   eyebrow: { ...typography.subhead, color: colors.primary },
   title: { ...typography.largeTitle, color: colors.text },
   subtitle: { ...typography.body, color: colors.textSecondary },
