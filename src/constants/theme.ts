@@ -4,6 +4,7 @@ export const colors = {
   primary: '#0F766E',
   primaryDark: '#115E59',
   primarySoft: '#CCFBF1',
+  star: '#F59E0B',
   accent: '#E11D48',
   background: '#F7F7F5',
   surface: '#FFFFFF',
