@@ -2,7 +2,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, radius, shadow, spacing, typography } from '../constants/theme';
+import { useRatings } from '../context/RatingsContext';
 import type { Destination } from '../types/destination';
+import StarRating from './StarRating';
 
 type Variant = 'featured' | 'compact' | 'row';
 
@@ -20,6 +22,7 @@ export default function DestinationCard({
   style,
 }: DestinationCardProps) {
   const isRow = variant === 'row';
+  const { average, count } = useRatings().getSummary(destination.id);
 
   return (
     <Pressable
@@ -50,6 +53,14 @@ export default function DestinationCard({
             {destination.location}
           </Text>
         </View>
+        {count > 0 && (
+          <View style={styles.ratingRow}>
+            <StarRating value={average} size={13} />
+            <Text style={styles.ratingText}>
+              {average.toFixed(1)} ({count})
+            </Text>
+          </View>
+        )}
         {variant !== 'compact' && (
           <Text style={styles.tagline} numberOfLines={2}>
             {destination.tagline}
@@ -78,5 +89,7 @@ const styles = StyleSheet.create({
   name: { ...typography.headline, color: colors.text },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   location: { ...typography.caption, color: colors.textSecondary, flexShrink: 1 },
+  ratingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  ratingText: { ...typography.caption, color: colors.textSecondary },
   tagline: { ...typography.caption, color: colors.textMuted, fontWeight: '400' },
 });
