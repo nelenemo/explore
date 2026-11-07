@@ -4,8 +4,11 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 
 import EmptyState from '../components/EmptyState';
 import FavoriteButton from '../components/FavoriteButton';
+import ReviewsSection from '../components/ReviewsSection';
 import Screen from '../components/Screen';
+import StarRating from '../components/StarRating';
 import { colors, MIN_TOUCH_TARGET, radius, spacing, typography } from '../constants/theme';
+import { useRatings } from '../context/RatingsContext';
 import { getDestinationById } from '../data/destinations';
 import type { RootStackScreenProps } from '../types/navigation';
 
@@ -14,6 +17,7 @@ export default function DestinationDetailsScreen({
   route,
 }: RootStackScreenProps<'DestinationDetails'>) {
   const destination = getDestinationById(route.params.destinationId);
+  const { average, count } = useRatings().getSummary(route.params.destinationId);
 
   useLayoutEffect(() => {
     navigation.setOptions({ title: destination?.name ?? 'Not found' });
@@ -35,7 +39,11 @@ export default function DestinationDetailsScreen({
 
   return (
     <Screen edges={['bottom']}>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
         <Image
           source={destination.image}
           style={styles.hero}
@@ -52,6 +60,15 @@ export default function DestinationDetailsScreen({
             <Text style={styles.location}>{destination.location}</Text>
           </View>
 
+          {count > 0 && (
+            <View style={styles.ratingRow}>
+              <StarRating value={average} size={18} />
+              <Text style={styles.ratingText}>
+                {average.toFixed(1)} ({count} {count === 1 ? 'rating' : 'ratings'})
+              </Text>
+            </View>
+          )}
+
           <Text style={styles.sectionTitle}>About</Text>
           <Text style={styles.description}>{destination.description}</Text>
 
@@ -66,6 +83,8 @@ export default function DestinationDetailsScreen({
             </Pressable>
             <FavoriteButton destinationId={destination.id} destinationName={destination.name} />
           </View>
+
+          <ReviewsSection destinationId={destination.id} />
         </View>
       </ScrollView>
     </Screen>
@@ -94,6 +113,8 @@ const styles = StyleSheet.create({
   name: { ...typography.largeTitle, color: colors.text },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   location: { ...typography.subhead, color: colors.textSecondary },
+  ratingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  ratingText: { ...typography.subhead, color: colors.textSecondary },
   sectionTitle: { ...typography.headline, color: colors.text, marginTop: spacing.lg },
   description: { ...typography.body, color: colors.textSecondary },
   actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.xl },
