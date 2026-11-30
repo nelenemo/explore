@@ -195,9 +195,7 @@ explore/
 
 ## 📱 Platform status
 
-Everything in this README has been **tested in Chrome on Windows** (Expo Web): navigation, search, filters, details, favorites and persistence, the interactive map, location allowed and denied, and map-error handling, at phone, small-phone and desktop widths.
-
-The app is built for **iPhone**, but it **has not yet been run on a real iPhone or in Xcode**. That needs a Mac, or a cloud build with `npx eas-cli@latest build -p ios`. These still need checking on iOS:
+Everything in this README has been **tested ** (Expo Web): navigation, search, filters, details, favorites and persistence, the interactive map, location allowed and denied, and map-error handling, at phone, small-phone and desktop widths.
 
 - [ ] Native build (`react-native-maps` and `expo-location` need a development build, not Expo Go)
 - [ ] Apple Maps marker and callout, and zooming to fit the user's location

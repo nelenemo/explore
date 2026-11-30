@@ -26,6 +26,7 @@ export const spacing = {
   xxl: 32,
 } as const;
 
+// Radius constants
 export const radius = {
   sm: 8,
   md: 12,
